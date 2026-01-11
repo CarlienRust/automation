@@ -1,0 +1,45 @@
+from qdrant_client import QdrantClient
+from qdrant_client.http.models import PointStruct
+from langchain_community.embeddings import HuggingFaceEmbeddings
+import time
+from datetime import datetime
+
+QDRANT_URL = "http://qdrant:6333"
+COLLECTION_NAME = "chat_history_logs"
+EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
+
+qdrant_client = QdrantClient(url=QDRANT_URL)
+embedder = HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL)
+
+def fetch_conversation_history(client_id):
+    hits = qdrant_client.scroll(
+        collection_name=COLLECTION_NAME,
+        scroll_filter={"must": [{"key": "client_id", "match": {"value": client_id}}]},
+        limit=10
+    )[0]
+
+    return sorted(
+        [pt.payload for pt in hits if pt.payload and pt.payload.get("role")],
+        key=lambda x: x.get("timestamp", "")
+    )
+
+def store_turn(client_id, role, message):
+    try:
+        vector = embedder.embed_query(message)
+        qdrant_client.upsert(
+            collection_name=COLLECTION_NAME,
+            points=[
+                PointStruct(
+                    id=int(time.time() * 1000),
+                    vector=vector,
+                    payload={
+                        "client_id": client_id,
+                        "role": role,
+                        "message": message,
+                        "timestamp": datetime.utcnow().isoformat()
+                    }
+                )
+            ]
+        )
+    except Exception as e:
+        print(f"[store_turn] Failed to upsert turn: {e}")

@@ -1,0 +1,36 @@
+[Transcript Start]
+
+Sales Agent: Good morning! Welcome to NovaFinance. How can I assist you today?
+
+Potential Client: Hi, I’m looking to apply for a personal loan to help with some unexpected medical expenses. I’m not sure where to start.
+
+Sales Agent: I’d be happy to help. We offer personal loans from R5,000 to R200,000 with flexible repayment terms. May I ask how much you’re looking to borrow?
+
+Potential Client: Around R30,000 should cover it.
+
+Sales Agent: Got it. And do you currently have a monthly income of at least R5,000?
+
+Potential Client: Yes, I earn around R12,000 per month from my full-time job.
+
+Sales Agent: Great, that qualifies you for our standard loan package. Do you know how long you’d like to repay the loan — 12, 24, or 36 months?
+
+Potential Client: I think 24 months would be manageable.
+
+Sales Agent: Perfect. Based on your income and a 24-month term, your estimated monthly repayment would be around R1,550, depending on your credit profile. Would you like to proceed with a formal application?
+
+Potential Client: Yes, please. What documents do I need?
+
+Sales Agent: You’ll need:
+- A valid South African ID
+- Your last 3 months’ bank statements
+- Your latest payslip
+
+Potential Client: Okay, I can send those today. Can I upload them on your site?
+
+Sales Agent: Yes, just head to novafinance.co.za/apply and follow the prompts. Once submitted, we’ll get back to you within 24 hours.
+
+Potential Client: Great, thanks for the help.
+
+Sales Agent: You're very welcome! Let us know if you need any assistance during the application process.
+
+[Transcript End]

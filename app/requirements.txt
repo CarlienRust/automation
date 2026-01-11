@@ -1,0 +1,14 @@
+tenacity
+redis
+langchain
+qdrant-client
+openai
+tqdm
+python-dotenv
+sentence-transformers
+fastapi
+uvicorn
+#langchain-qdrant
+langchain-community
+#langchain-text-splitter
+asyncpg

@@ -1,0 +1,69 @@
+[Transcript Start]
+
+Sales Agent: Good day! Welcome to NovaFinance. How can I assist you today?
+
+Potential Client: Hi, I’ve never taken a loan before and just want to understand the basics first. What exactly is a loan?
+
+Sales Agent: Great question. A loan is money you borrow from a lender, which you agree to repay with interest over time.
+
+Potential Client: Okay, makes sense. So how do I apply for one?
+
+Sales Agent: You can apply for a loan online or at a branch by submitting the required documents and completing an application form.
+
+Potential Client: What documents do I need to submit?
+
+Sales Agent: Typically, we’ll ask for a valid ID, proof of income, proof of address, and your recent bank statements.
+
+Potential Client: Got it. And what are the minimum requirements to be eligible?
+
+Sales Agent: The basic requirements include proof of income, a valid ID, and meeting the lender's credit criteria.
+
+Potential Client: I’m self-employed. Can I still apply?
+
+Sales Agent: Yes, self-employed individuals can apply. You may just need to provide extra documents like bank statements or tax returns to verify income.
+
+Potential Client: That’s good to know. Can I still apply if I have a poor credit history?
+
+Sales Agent: Yes, you can, but your options may be more limited. You might also face higher interest rates or need to meet additional requirements.
+
+Potential Client: Speaking of that, what kind of fees should I expect when taking out a loan?
+
+Sales Agent: Fees may include initiation fees, monthly service charges, and of course, interest.
+
+Potential Client: And what’s the difference between fixed and variable interest rates?
+
+Sales Agent: Fixed rates stay the same throughout the loan term, while variable rates can change based on market conditions.
+
+Potential Client: I see. What should I consider before deciding to take out a loan?
+
+Sales Agent: Consider your ability to repay, the total loan cost, the interest rate, and whether the loan actually meets your financial needs.
+
+Potential Client: What if I want to pay off the loan early?
+
+Sales Agent: You can usually pay off your loan early, but some lenders charge an early settlement fee. Be sure to ask about that.
+
+Potential Client: And what happens if I miss a payment?
+
+Sales Agent: Missed payments can result in late fees, negatively impact your credit score, and possibly lead to legal action.
+
+Potential Client: Understood. Are there any options if I can't afford to repay anymore?
+
+Sales Agent: Yes. Contact your lender immediately — they may offer payment arrangements, restructuring, or refer you to debt counselling services.
+
+Potential Client: Okay. I’ve heard of debt consolidation. Is that something you offer?
+
+Sales Agent: Absolutely. Debt consolidation combines multiple debts into a single loan with one monthly payment — often at a lower interest rate.
+
+Potential Client: And can I refinance an existing loan?
+
+Sales Agent: Yes, refinancing lets you replace your current loan with a new one, potentially with better terms.
+
+Potential Client: This has been really helpful. Before I go, what are my rights as a loan customer?
+
+Sales Agent: You have the right to clear information, fair treatment, and access to dispute resolution channels.
+
+Potential Client: Thanks for explaining everything so clearly.
+
+Sales Agent: You're very welcome! If you’re ready, I can guide you through the next steps for applying.
+
+[Transcript End]

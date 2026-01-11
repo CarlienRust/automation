@@ -1,0 +1,64 @@
+#version: "3.9"
+
+networks:
+  llama-rag-net:
+    external: true
+    driver: bridge
+
+services:
+#  qdrant:
+#    container_name: n8n-qdrant-1
+#    image: qdrant/qdrant
+#    networks:
+#      - llama-rag-net
+#    ports:
+#      - "6333:6333"
+#    volumes:
+#      - qdrant_storage:/qdrant/storage
+
+  ollama:
+    environment:
+      - OLLAMA_MAX_LOADED_MODELS=1
+      - OLLAMA_NUM_PARALLEL=1
+      - OLLAMA_NUM_CTX=2048
+    image: ollama/ollama
+    container_name: ollama
+    networks:
+      - llama-rag-net
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_storage:/root/.ollama
+    restart: always
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 6G
+    mem_limit: 6G
+    memswap_limit: 10G
+    command: ["serve"]
+#    command: ["run", "tinyllama"]
+
+  fastapi-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    networks:
+      - llama-rag-net
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./app/.env
+    volumes:
+      - ./app:/root/llama-rag-bot/app
+      - ./data/uploads:/data/uploads
+    restart: always
+    depends_on:
+#      - qdrant
+      - ollama
+
+volumes:
+#  qdrant_storage:
+  ollama_storage:
+

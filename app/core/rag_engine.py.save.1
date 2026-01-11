@@ -1,0 +1,97 @@
+from qdrant_client import QdrantClient
+from langchain_community.vectorstores import Qdrant
+from langchain_community.embeddings import HuggingFaceEmbeddings
+import requests
+import os
+
+# Your own core utilities
+from core.filters import build_qdrant_filter
+from core.logger import log_interaction
+from core.memory import fetch_conversation_history, store_turn
+from core.scoring import score_answer
+
+QDRANT_URL = os.getenv("QDRANT_URL", "http://qdrant:6333")
+COLLECTION_NAME = os.getenv("COLLECTION_NAME", "loan_knowledgebase")
+EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
+
+def run_chat_pipeline(payload):
+    try:
+        # Initialize Qdrant client and embeddings once (can optimize by moving outside function if needed)
+        qdrant_client = QdrantClient(url=QDRANT_URL)
+        embeddings = HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL)
+        
+        vectorstore = Qdrant(
+            client=qdrant_client,
+            collection_name=COLLECTION_NAME,
+            embeddings=embeddings
+        )
+
+        # Build metadata filter for vector search
+        filter_ = build_qdrant_filter(payload.client_id, payload.location, payload.persona)
+
+        # Use vectorstore retriever with filter
+        retriever = vectorstore.as_retriever(search_kwargs={"filter": filter_})
+        
+        # Retrieve relevant documents (default top_k, or adjust)
+        docs = retriever.invoke(payload.query)
+
+        # Build context from retrieved docs (assuming docs have 'metadata' with 'question' & 'answer')
+        context = "\n".join([
+            f"{doc.metadata.get('question', '')}: {doc.metadata.get('answer', '')}" for doc in docs
+        ])
+
+        # Fetch conversation history (should return list of dicts with 'role' and 'message')
+        history = fetch_conversation_history(payload.client_id, qdrant_client)
+        combined_history = "\n".join([f"{m['role']}: {m['message']}" for m in history])
+
+        # Construct the prompt for LLM
+        prompt = f"""
+You are a helpful sales assistant. Use only the context below to answer the question.
+
+Context:
+{context}
+
+Conversation history:
+{combined_history}
+
+Question:
+{payload.query}
+"""
+
+        # Call Ollama LLM API
+        response = requests.post(
+            os.getenv("OLLAMA_URL", "http://ollama:11434") + "/api/generate",
+            json={"model": "llama2", "prompt": prompt}
+        )
+        print(f"LLM raw response: {response.status_code} - {response.text}")
+        response.raise_for_status()
+        output = response.json().get("response", "").strip()
+
+        # Score answer quality (your implementation)
+        score = score_answer(payload.query, output)
+
+        # Store conversation turns
+        store_turn(payload.client_id, "user", payload.query, qdrant_client)
+        store_turn(payload.client_id, "assistant", output, qdrant_client)
+
+        # Log the interaction
+        log_interaction(payload.query, output, score, docs)
+
+        # Confidence threshold fallback
+        if score < 0.5:
+            return (
+                "I'm not confident in my answer. Would you like to chat with a human assistant?",
+                docs,
+                score
+            )
+
+        return output, docs, score
+
+    except Exception as e:
+        print(f"[run_chat_pipeline] Exception: {type(e).__name__}: {e}")
+        log_interaction(payload.query, str(e), 0, [])
+        return (
+            "Sorry, there was an error processing your request. Please try again later.",
+            [],
+            0
+        )

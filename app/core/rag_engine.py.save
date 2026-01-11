@@ -1,0 +1,98 @@
+from core.logger import log_interaction
+#from qdrant_client import QdrantClient
+from langchain_community.vectorstores.qdrant import Qdrant
+from langchain_community.embeddings import HuggingFaceEmbeddings
+import requests
+
+def run_chat_pipeline(payload):
+    try:
+        # Initialize Qdrant client
+        qdrant_client = QdrantClient(host="n8n-qdrant-1", port=6333)
+
+        # Build filter for vector search (implement your filter builder accordingly)
+        filter_ = build_qdrant_filter(payload.client_id, payload.location, payload.persona)
+
+        # Initialize embeddings
+        embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
+
+        # Initialize vectorstore with new QdrantVectorStore
+        vectorstore = QdrantVectorStore(
+            client=qdrant_client,
+            collection_name="loan_knowledgebase",
+            embedding_function=embeddings.embed_query
+        )
+
+        # Setup retriever with filter
+        retriever = vectorstore.as_retriever(search_kwargs={"filter": filter_})
+
+        # Get relevant documents based on the query
+        docs = retriever.get_relevant_documents(payload.query)
+
+        # Create context string from documents
+        context = "\n".join([
+            f"{doc.metadata.get('question', '')}: {doc.metadata.get('answer', '')}" 
+            for doc in docs
+        ])
+
+        # Fetch conversation history from your store
+        history = fetch_conversation_history(payload.client_id, qdrant_client)
+
+        combined_history = "\n".join([f"{m['role']}: {m['message']}" for m in history])
+
+        # Construct the prompt for the LLM
+        prompt = f"""
+You are a helpful sales assistant. Use only the context below to answer the question.
+
+Context:
+{context}
+
+Conversation history:
+{combined_history}
+
+Question:
+{payload.query}
+"""
+
+        # Call Ollama LLM to generate the answer
+        response = requests.post(
+            "http://llama-rag-bot-ollama-1:11434/api/generate",
+            json={"model": "llama2", "prompt": prompt}
+        )
+        response.raise_for_status()
+
+        output = response.json().get("response", "").strip()
+
+        # Score the answer quality (implement your scoring function)
+        score = score_answer(payload.query, output)
+
+        # Store the user and assistant turns in your conversation history
+        store_turn(payload.client_id, "user", payload.query, qdrant_client)
+        store_turn(payload.client_id, "assistant", output, qdrant_client)
+
+        # Log the interaction for monitoring
+        log_interaction(payload.query, output, score, docs)
+
+        # If confidence score is low, fallback message
+        if score < 0.5:
+            return (
+               "I'm not confident in my answer. Would you like to chat with a human assistant?"
+               docs,
+               score
+
+        return output, docs, score
+
+    except Exception as e:
+        # Log error and return a friendly message
+        log_interaction(payload.query, str(e), 0, [])
+        return "Sorry, there was an error processing your request. Please try again later."
++       # Return 3 values: (output, docs_list, score)
++       return (
++           "Sorry, there was an error processing your request. Please try again later.",
++           [],    # empty docs list
++           0      # zero confidence
++       ) 
+# Make sure to define or import these helper functions:
+# - build_qdrant_filter
+# - fetch_conversation_history
+# - score_answer
+# - store_turn
